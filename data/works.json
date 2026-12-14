@@ -24,7 +24,7 @@
     { "id": "knowledge", "label": "知识表达" },
     { "id": "wellness", "label": "健康体验" }
   ],
-  "featured": ["luminote", "ai-news", "moto-agent"],
+  "featured": ["daka", "luminote", "screen-time", "ai-news", "time-clock", "moto-agent"],
   "works": {
     "Bing": [
       {
@@ -39,6 +39,7 @@
         "sort": 23,
         "schemaType": "SoftwareApplication",
         "links": {
+          "demo": "https://daka.bbing.xyz/",
           "source": "https://github.com/wanxb/daka"
         }
       },
@@ -207,6 +208,7 @@
         "sort": 6,
         "delay": 1,
         "links": {
+          "demo": "https://time.bbing.xyz/",
           "source": "https://github.com/wanxb/screen-time"
         }
       },
@@ -435,6 +437,7 @@
         "sort": 21,
         "delay": 1,
         "links": {
+          "demo": "https://vocab.bbing.xyz/",
           "source": "https://github.com/wanxb/tech-vocab-trainer"
         }
       },
