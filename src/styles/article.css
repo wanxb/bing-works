@@ -1,6 +1,6 @@
-/* Align the contents, prose and post-reading links to the same two-column grid. */
-.reader { --toc-width: clamp(135px, 17.2vw, 182px); --reader-gap: clamp(25px, 5vw, 71px); }
-.reader .article-heading { max-width: 860px; margin: 0 auto; padding: 0 0 31px; border: 0; }
+/* Reserve the same space for the contents rail above and below the prose. */
+.reader { --toc-width: clamp(135px, 17.2vw, 158px); --reader-gap: clamp(24px, 4vw, 40px); }
+.reader .article-heading { margin: 0; padding: 0 0 31px; border: 0; }
 .reader .article-heading .back-link { margin: -12px 0 7px; }
 .reader .article-heading .index-label { margin: 11px 0 9px; }
 .reader .article-heading h1 { margin: 0 0 17px; font-size: clamp(28px, 5.05vw, 64px); line-height: 1.16; letter-spacing: -.035em; overflow-wrap: anywhere; }

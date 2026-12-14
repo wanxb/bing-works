@@ -12,7 +12,6 @@ interface Props {
   type?: 'website' | 'article';
   jsonLd?: Record<string, unknown> | Array<Record<string, unknown>>;
   noindex?: boolean;
-  wide?: boolean;
 }
 
 const {
@@ -22,7 +21,6 @@ const {
   type = 'website',
   jsonLd,
   noindex = false,
-  wide = false,
 } = Astro.props;
 const canonical = new URL(Astro.url.pathname, `${SITE_URL}/`).toString();
 const socialImage = image ? new URL(image, `${SITE_URL}/`).toString() : undefined;
@@ -81,8 +79,7 @@ const jsonLdItems = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
     <a class="skip-link" href="#main-content">跳到正文</a>
     <div class="page-frame">
       <SiteHeader />
-      <!-- The masthead and footer keep the reading measure even on gallery and detail routes. -->
-      <main id="main-content" class:list={[wide && 'main-wide']} tabindex="-1">
+      <main id="main-content" tabindex="-1">
         <slot />
       </main>
       <SiteFooter />
