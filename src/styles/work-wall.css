@@ -131,6 +131,14 @@ html[data-theme='dark'] .exhibit { background: var(--surface); }
 .project-description { max-width: var(--reading-width); margin: 0 0 20px; color: var(--muted); }
 .project-notes > .project-section { padding: 25px 0; }
 
+@media (width > 740px) {
+  /* The gallery shares the masthead width. Give the project titles and links room beside the artwork. */
+  .work-gallery .exhibit { grid-template-columns: minmax(0, 1.33fr) minmax(0, 1fr); }
+  .work-gallery .exhibit-art .art-frame { min-height: 300px; }
+  .work-gallery .exhibit-copy { padding: clamp(22px, 3vw, 30px); }
+  .work-gallery .exhibit-copy h3 { font-size: clamp(28px, 3vw, 40px); }
+}
+
 @media (max-width: 740px) {
   .exhibit { grid-template-columns: 1fr; }
   .exhibit-art { border-radius: 8px 8px 0 0; }

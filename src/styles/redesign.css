@@ -1,4 +1,4 @@
-/* The site uses the approved reading measure. Gallery, detail and ranking pages can occupy the wider grid. */
+/* Tab pages align with the masthead. Detail layouts can opt into the wider grid for artwork or figures. */
 :root {
   --bg: #faf9f6;
   --surface: #fffefb;

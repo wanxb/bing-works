@@ -13,7 +13,7 @@ const index = [...featured, ...works.filter((work) => !featuredIds.has(work.id))
 const filters = getWorkFilters();
 ---
 
-<BaseLayout wide title="作品 · Bing" description="Bing 做过的产品、工具和数字实验。" jsonLd={collectionSchema(
+<BaseLayout title="作品 · Bing" description="Bing 做过的产品、工具和数字实验。" jsonLd={collectionSchema(
   'Bing 的作品', 'Bing 做过的产品、工具和数字实验。', '/works/', works.map((work) => '/works/' + work.id + '/'),
 )}>
   <h1 class="sr-only">作品</h1>
