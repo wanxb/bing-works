@@ -286,6 +286,7 @@
         "sort": 11,
         "delay": 2,
         "links": {
+          "demo": "https://time-clock.bbing.xyz/",
           "source": "https://github.com/wanxb/time-clock"
         }
       },
@@ -301,6 +302,7 @@
         "sort": 12,
         "delay": 2,
         "links": {
+          "demo": "https://chinese-emperors-timeline.bbing.xyz/",
           "source": "https://github.com/wanxb/chinese-emperors-timeline"
         }
       },
@@ -316,6 +318,7 @@
         "sort": 13,
         "delay": 3,
         "links": {
+          "demo": "https://china-map-puzzle.bbing.xyz/",
           "source": "https://github.com/wanxb/china-map-puzzle"
         }
       },
@@ -331,6 +334,7 @@
         "sort": 14,
         "delay": 3,
         "links": {
+          "demo": "https://cyber-ocean.bbing.xyz/",
           "source": "https://github.com/wanxb/cyber-ocean"
         }
       },
@@ -346,6 +350,7 @@
         "sort": 15,
         "delay": 3,
         "links": {
+          "demo": "https://eye-spa-pro.bbing.xyz/",
           "source": "https://github.com/wanxb/eye-spa-pro"
         }
       },
@@ -407,6 +412,7 @@
         "sort": 19,
         "delay": 4,
         "links": {
+          "demo": "https://spoonforce.bbing.xyz/",
           "source": "https://github.com/wanxb/SpoonForce"
         }
       },
@@ -422,6 +428,7 @@
         "sort": 20,
         "delay": 4,
         "links": {
+          "demo": "https://letters-longing.bbing.xyz/",
           "source": "https://github.com/wanxb/letters-longing"
         }
       },
@@ -473,6 +480,7 @@
         "sort": 1,
         "delay": 1,
         "links": {
+          "demo": "https://memory-garden.bbing.xyz/",
           "source": "https://github.com/wanxb/memory-garden"
         }
       },
@@ -488,6 +496,7 @@
         "sort": 2,
         "delay": 2,
         "links": {
+          "demo": "https://zen-stones.bbing.xyz/",
           "source": "https://github.com/wanxb/zen-stones"
         }
       },
@@ -503,6 +512,7 @@
         "sort": 3,
         "delay": 3,
         "links": {
+          "demo": "https://signal-museum.bbing.xyz/",
           "source": "https://github.com/wanxb/signal-museum"
         }
       }
