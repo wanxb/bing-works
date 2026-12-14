@@ -39,6 +39,7 @@ export interface Work {
 
 interface WorksData {
   filters: Array<{ id: string; label: string; info?: string; hasInfo?: boolean }>;
+  featured: string[];
   works: Record<string, Work[]>;
 }
 
@@ -143,6 +144,15 @@ export function getAllWorks(): Work[] {
 
 export function getWorkById(id: string) {
   return getAllWorks().find((work) => work.id === id);
+}
+
+// Both entry points use the same IDs and order from the project catalog.
+export function getFeaturedWorks(works = getAllWorks()): Work[] {
+  const byId = new Map(works.map((work) => [work.id, work]));
+  return worksData.featured.flatMap((id) => {
+    const work = byId.get(id);
+    return work ? [work] : [];
+  });
 }
 
 export function getWorkFilters() {

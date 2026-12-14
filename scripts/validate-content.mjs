@@ -35,11 +35,21 @@ const workIds = works.map((work) => work.id);
 const postSlugs = posts.map((post) => post.slug);
 const knownTags = new Set(postsData.tags.map((tag) => tag.id));
 
-assert(works.length === 25, `项目数量应为 25，当前为 ${works.length}`);
+assert(works.length === 26, `项目数量应为 26，当前为 ${works.length}`);
 // The explicit catalog size prevents accidental content loss during bulk metadata edits.
 assert(posts.length === 60, `文章数量应为 60，当前为 ${posts.length}`);
 assert(findDuplicates(workIds).length === 0, `存在重复项目 ID: ${findDuplicates(workIds).join(', ')}`);
 assert(findDuplicates(postSlugs).length === 0, `存在重复文章 slug: ${findDuplicates(postSlugs).join(', ')}`);
+
+// A published featured link must resolve to the same catalog entry in both views.
+assert(Array.isArray(worksData.featured), '精选作品必须是有序项目 ID 列表');
+const featuredIds = Array.isArray(worksData.featured) ? worksData.featured : [];
+assert(findDuplicates(featuredIds).length === 0, '精选作品包含重复项目');
+for (const id of featuredIds) assert(workIds.includes(id), `精选作品不存在: ${id}`);
+for (const [id, preview] of Object.entries(readJson('data/work-previews.json'))) {
+  assert(workIds.includes(id), `预览关联了不存在的项目: ${id}`);
+  if (preview.file) assert(fs.existsSync(publicPathForAsset(`/assets/work-previews/${preview.file}`)), `项目预览不存在: ${id}`);
+}
 
 for (const work of works) {
   assert(Boolean(work.id && work.title && work.description), `项目缺少必要字段: ${work.id || '(unknown)'}`);

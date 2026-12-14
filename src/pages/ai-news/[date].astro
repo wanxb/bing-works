@@ -1,0 +1,9 @@
+---
+import AiNewsPage from '../../components/AiNewsPage.astro';
+
+export function getStaticPaths() {
+  // Keep links from the previous local reader working. New editions live in the upstream archive.
+  return ['2026-12-08', '2026-12-06', '2026-12-05'].map((date) => ({ params: { date } }));
+}
+---
+<AiNewsPage view="archive" date={Astro.params.date} />

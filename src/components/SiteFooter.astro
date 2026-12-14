@@ -3,11 +3,17 @@ import { siteProfile } from '../config/site';
 ---
 
 <footer class="site-footer">
-  <p>持续设计、构建并复盘真实的 AI 系统。</p>
+  <span>Bing · 2017-<span data-footer-year>{new Date().getFullYear()}</span></span>
   <nav aria-label="页脚导航">
-    <a href={siteProfile.links.github} target="_blank" rel="me noopener noreferrer">GitHub</a>
+    <!-- Footer text stays independent of the site's production domain. -->
+    <a href={siteProfile.links.github} rel="me">GitHub <span aria-hidden="true">↗</span></a>
     <a href={siteProfile.links.rss}>RSS</a>
   </nav>
-  <small>&copy; {new Date().getFullYear()} Bing</small>
 </footer>
+
+<script>
+  // Static pages may stay cached across New Year. Reflect the visitor's current year on load.
+  const footerYear = document.querySelector('[data-footer-year]');
+  if (footerYear) footerYear.textContent = String(new Date().getFullYear());
+</script>
 

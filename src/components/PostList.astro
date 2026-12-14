@@ -2,190 +2,111 @@
 import type { PostMeta } from '../lib/content';
 import { topicOrder } from '../config/site';
 
-interface Props {
-  posts: PostMeta[];
-  interactive?: boolean;
-}
-
-const { posts, interactive = false } = Astro.props;
+interface Props { posts: PostMeta[] }
+const { posts } = Astro.props;
 const availableTopics = topicOrder.filter((topic) => posts.some((post) => post.topic === topic));
 
-function formatDate(date: string) {
-  return new Intl.DateTimeFormat('zh-CN', {
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-    timeZone: 'Asia/Shanghai',
-  }).format(new Date(`${date}T00:00:00+08:00`));
+// The source is already sorted by newest first. Map iteration preserves that order for the years.
+const years = new Map<string, PostMeta[]>();
+for (const post of posts) {
+  const year = post.date.slice(0, 4);
+  const entries = years.get(year) ?? [];
+  entries.push(post);
+  years.set(year, entries);
 }
 ---
 
-{interactive && (
-  <div class="post-controls">
-    <label class="sr-only" for="postSearch">搜索文章</label>
-    <input id="postSearch" class="post-search" type="search" placeholder="搜索标题或摘要" autocomplete="off" />
-    <div class="post-topics" aria-label="文章专题">
+<details class="archive-tools" data-archive-tools hidden>
+  <summary>搜索与筛选</summary>
+  <div class="archive-controls">
+    <label class="sr-only" for="post-search">搜索文章</label>
+    <input id="post-search" type="search" placeholder="搜索标题或摘要" autocomplete="off" />
+    <div class="choice-buttons" role="group" aria-label="文章专题">
       <button type="button" data-post-topic="all" aria-pressed="true">全部</button>
-      {availableTopics.map((topic) => (
-        <button type="button" data-post-topic={topic} aria-pressed="false">{topic}</button>
-      ))}
+      {availableTopics.map((topic) => <button type="button" data-post-topic={topic} aria-pressed="false">{topic}</button>)}
     </div>
   </div>
-)}
+</details>
 
-<ol class="post-list" id={interactive ? 'postArchive' : undefined}>
-  {posts.map((post) => (
-    <li
-      class="post-row"
-      data-post-item={interactive ? '' : undefined}
-      data-post-topic-value={interactive ? post.topic : undefined}
-      data-post-search-value={interactive ? `${post.title} ${post.excerpt}`.toLowerCase() : undefined}
-    >
-      <div class="post-row__content">
-        <div class="post-row__heading">
-          <h2 class="row-title"><a href={`/blog/${post.slug}/`}>{post.title}</a></h2>
-          <div class="post-row__info">
-            <time class="row-date" datetime={post.date}>{formatDate(post.date)}</time>
-            <span class="row-topic">{post.topic}</span>
-          </div>
-        </div>
-        <p class="row-description">{post.excerpt}</p>
-      </div>
-      <span class="row-meta">{post.readingMinutes} 分钟</span>
-    </li>
-  ))}
-</ol>
+{Array.from(years, ([year, entries]) => (
+  <section class="dated-group archive-year" aria-labelledby={'year-' + year} data-archive-year>
+    <h2 id={'year-' + year}>{year}</h2>
+    <ul>
+      {entries.map((post) => (
+        <li data-post-item data-post-topic-value={post.topic} data-post-search-value={(post.title + ' ' + post.excerpt).toLowerCase()}>
+          <time datetime={post.date}>{post.date.slice(5).replace('-', '.')}</time>
+          <a href={'/blog/' + post.slug + '/'}>{post.title}</a>
+        </li>
+      ))}
+    </ul>
+  </section>
+))}
+<p class="empty-result" data-post-empty hidden>没有找到匹配的文章。</p>
 
-{interactive && <p class="empty-result" id="postEmpty" hidden>没有找到匹配的文章。</p>}
+<script>
+  const controls = document.querySelector<HTMLDetailsElement>('[data-archive-tools]');
+  const search = document.querySelector<HTMLInputElement>('#post-search');
+  const topics = [...document.querySelectorAll<HTMLButtonElement>('[data-post-topic]')];
+  const groups = [...document.querySelectorAll<HTMLElement>('[data-archive-year]')];
+  const total = document.querySelector('[data-post-count]');
+  const empty = document.querySelector<HTMLElement>('[data-post-empty]');
+  const postsByYear = new Map(groups.map((group) => [group, [...group.querySelectorAll<HTMLElement>('[data-post-item]')]]));
+  let activeTopic = 'all';
 
-{interactive && (
-  <nav class="archive-pagination" data-post-pagination aria-label="文章分页" hidden>
-    <button class="archive-pagination__previous" type="button" data-page-previous>上一页</button>
-    <div class="archive-pagination__pages" data-page-list></div>
-    <button class="archive-pagination__next" type="button" data-page-next>下一页</button>
-    <p class="archive-pagination__status" data-page-status aria-live="polite"></p>
-  </nav>
-)}
-
-{interactive && (
-  <script>
-    const searchInput = document.querySelector<HTMLInputElement>('#postSearch');
-    const topicButtons = document.querySelectorAll<HTMLButtonElement>('[data-post-topic]');
-    const postItems = Array.from(document.querySelectorAll<HTMLElement>('[data-post-item]'));
-    const postArchive = document.querySelector<HTMLElement>('#postArchive');
-    const emptyResult = document.querySelector<HTMLElement>('#postEmpty');
-    const pagination = document.querySelector<HTMLElement>('[data-post-pagination]');
-    const pageList = pagination?.querySelector<HTMLElement>('[data-page-list]');
-    const previousButton = pagination?.querySelector<HTMLButtonElement>('[data-page-previous]');
-    const nextButton = pagination?.querySelector<HTMLButtonElement>('[data-page-next]');
-    const pageStatus = pagination?.querySelector<HTMLElement>('[data-page-status]');
-    const pageSize = 10;
-    let activeTopic = 'all';
-    let currentPage = 1;
-
-    function setUrl(push = false) {
-      const url = new URL(window.location.href);
-      const query = searchInput?.value.trim() || '';
-      activeTopic === 'all'
-        ? url.searchParams.delete('topic')
-        : url.searchParams.set('topic', activeTopic);
-      query ? url.searchParams.set('q', query) : url.searchParams.delete('q');
-      currentPage === 1
-        ? url.searchParams.delete('page')
-        : url.searchParams.set('page', String(currentPage));
-      window.history[push ? 'pushState' : 'replaceState']({}, '', url);
-    }
-
-    function scrollToArchive() {
-      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      postArchive?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
-    }
-
-    function renderPageButtons(totalPages: number) {
-      if (!pageList) return;
-      pageList.replaceChildren();
-
-      for (let page = 1; page <= totalPages; page++) {
-        const button = document.createElement('button');
-        button.type = 'button';
-        button.textContent = String(page);
-        button.setAttribute('aria-label', `第 ${page} 页`);
-        if (page === currentPage) button.setAttribute('aria-current', 'page');
-        button.addEventListener('click', () => {
-          if (page === currentPage) return;
-          currentPage = page;
-          applyPostFilters(true, true);
-        });
-        pageList.append(button);
+  function applyFilters() {
+    const query = search?.value.trim().toLowerCase() || '';
+    const matches: HTMLElement[] = [];
+    for (const [group, posts] of postsByYear) {
+      const firstMatch = matches.length;
+      for (const post of posts) {
+        post.hidden = (activeTopic !== 'all' && post.dataset.postTopicValue !== activeTopic) ||
+          !post.dataset.postSearchValue?.includes(query);
+        if (!post.hidden) matches.push(post);
       }
+      group.hidden = matches.length === firstMatch;
     }
+    for (const topic of topics) topic.setAttribute('aria-pressed', String(topic.dataset.postTopic === activeTopic));
+    if (total) total.textContent = matches.length + ' 篇';
+    if (empty) empty.hidden = matches.length !== 0;
+    return matches;
+  }
 
-    function applyPostFilters(syncUrl = true, shouldScroll = false, pushState = false) {
-      const query = searchInput?.value.trim().toLowerCase() || '';
-      const matchingItems = postItems.filter((item) => {
-        const matchesTopic = activeTopic === 'all' || item.dataset.postTopicValue === activeTopic;
-        const matchesQuery = !query || (item.dataset.postSearchValue || '').includes(query);
-        return matchesTopic && matchesQuery;
-      });
-      const totalPages = Math.max(1, Math.ceil(matchingItems.length / pageSize));
-      currentPage = Math.min(Math.max(currentPage, 1), totalPages);
-      const pageStart = (currentPage - 1) * pageSize;
-      const visibleItems = new Set(matchingItems.slice(pageStart, pageStart + pageSize));
+  function saveFilters(method: 'replaceState' | 'pushState') {
+    const url = new URL(location.href);
+    const query = search?.value.trim() || '';
+    if (query) url.searchParams.set('q', query);
+    else url.searchParams.delete('q');
+    if (activeTopic === 'all') url.searchParams.delete('topic');
+    else url.searchParams.set('topic', activeTopic);
+    url.searchParams.delete('page');
+    history[method](null, '', url);
+    applyFilters();
+  }
 
-      postItems.forEach((item) => {
-        item.hidden = !visibleItems.has(item);
-      });
+  function restoreFilters() {
+    const params = new URLSearchParams(location.search);
+    const requested = params.get('topic');
+    activeTopic = topics.find((button) => button.dataset.postTopic === requested)?.dataset.postTopic ?? 'all';
+    if (search) search.value = params.get('q') || '';
+    if (controls && (search?.value || activeTopic !== 'all')) controls.open = true;
+    return applyFilters();
+  }
 
-      if (emptyResult) emptyResult.hidden = matchingItems.length > 0;
-      if (pagination) pagination.hidden = matchingItems.length === 0 || totalPages <= 1;
-      if (previousButton) previousButton.disabled = currentPage === 1;
-      if (nextButton) nextButton.disabled = currentPage === totalPages;
-      if (pageStatus) pageStatus.textContent = `共 ${matchingItems.length} 篇文章 · 第 ${currentPage} / ${totalPages} 页`;
-      renderPageButtons(totalPages);
-      if (syncUrl) setUrl(pushState);
-      if (shouldScroll) scrollToArchive();
-    }
-
-    function restorePostState() {
-      const params = new URLSearchParams(window.location.search);
-      const topic = params.get('topic') || 'all';
-      const selectedButton = Array.from(topicButtons).find(
-        (button) => button.dataset.postTopic === topic,
-      );
-      activeTopic = selectedButton?.dataset.postTopic || 'all';
-      currentPage = Math.max(1, Number.parseInt(params.get('page') || '1', 10) || 1);
-      if (searchInput) searchInput.value = params.get('q') || '';
-      topicButtons.forEach((button) => {
-        button.setAttribute('aria-pressed', String(button.dataset.postTopic === activeTopic));
-      });
-      applyPostFilters(false);
-    }
-
-    searchInput?.addEventListener('input', () => {
-      currentPage = 1;
-      applyPostFilters(true);
+  search?.addEventListener('input', () => saveFilters('replaceState'));
+  for (const button of topics) {
+    button.addEventListener('click', () => {
+      if (button.dataset.postTopic === activeTopic) return;
+      activeTopic = button.dataset.postTopic ?? 'all';
+      saveFilters('pushState');
     });
-    topicButtons.forEach((button) => {
-      button.addEventListener('click', () => {
-        activeTopic = button.dataset.postTopic || 'all';
-        currentPage = 1;
-        topicButtons.forEach((item) => item.setAttribute('aria-pressed', String(item === button)));
-        applyPostFilters(true, false, true);
-      });
-    });
+  }
+  window.addEventListener('popstate', restoreFilters);
+  if (controls) controls.hidden = false;
 
-    previousButton?.addEventListener('click', () => {
-      if (currentPage === 1) return;
-      currentPage--;
-      applyPostFilters(true, true, true);
-    });
-
-    nextButton?.addEventListener('click', () => {
-      currentPage++;
-      applyPostFilters(true, true, true);
-    });
-
-    window.addEventListener('popstate', restorePostState);
-    restorePostState();
-  </script>
-)}
+  // Older archive links point to ten-item pages. Land on the same article in the new year groups.
+  const posts = restoreFilters();
+  const legacyPage = Number(new URLSearchParams(location.search).get('page'));
+  if (Number.isInteger(legacyPage) && legacyPage > 1 && !location.hash) {
+    posts[Math.min(legacyPage, Math.ceil(posts.length / 10)) * 10 - 10]?.scrollIntoView({ behavior: 'instant' });
+  }
+</script>

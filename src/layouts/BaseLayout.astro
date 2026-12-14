@@ -3,6 +3,7 @@ import SiteFooter from '../components/SiteFooter.astro';
 import SiteHeader from '../components/SiteHeader.astro';
 import { SITE_URL, siteProfile } from '../config/site';
 import '../styles/global.css';
+import '../styles/redesign.css';
 
 interface Props {
   title: string;
@@ -11,6 +12,7 @@ interface Props {
   type?: 'website' | 'article';
   jsonLd?: Record<string, unknown> | Array<Record<string, unknown>>;
   noindex?: boolean;
+  wide?: boolean;
 }
 
 const {
@@ -20,6 +22,7 @@ const {
   type = 'website',
   jsonLd,
   noindex = false,
+  wide = false,
 } = Astro.props;
 const canonical = new URL(Astro.url.pathname, `${SITE_URL}/`).toString();
 const socialImage = image ? new URL(image, `${SITE_URL}/`).toString() : undefined;
@@ -33,17 +36,19 @@ const jsonLdItems = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <script is:inline>
       (() => {
-        const saved = localStorage.getItem('bing-theme');
+        // The system theme still works when storage is unavailable in a private browser.
+        let saved;
+        try { saved = localStorage.getItem('bing-theme'); } catch {}
         const systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-        document.documentElement.dataset.theme = saved || (systemDark ? 'dark' : 'light');
+        document.documentElement.dataset.theme = saved === 'light' || saved === 'dark' ? saved : (systemDark ? 'dark' : 'light');
       })();
     </script>
     <title>{title}</title>
     <meta name="description" content={description} />
     <meta name="author" content={siteProfile.name} />
     {noindex && <meta name="robots" content="noindex,follow" />}
-    <meta name="theme-color" content="#f7f8f8" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#111514" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#faf9f6" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#121815" media="(prefers-color-scheme: dark)" />
     <link rel="canonical" href={canonical} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="alternate" type="application/rss+xml" title="Bing Writing" href="/rss.xml" />
@@ -66,7 +71,9 @@ const jsonLdItems = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
         const hash = location.hash;
         if (hash === '#/blog') location.replace('/blog/');
         if (hash.startsWith('#/blog/')) location.replace(`/blog/${hash.slice(7).replace(/\/$/, '')}/`);
-        if (hash === '#/' || hash === '#/works') history.replaceState(null, '', '/');
+        // Preserve legacy bookmarks when the new index and collection live at separate URLs.
+        if (hash === '#/works') location.replace('/works/');
+        if (hash === '#/') history.replaceState(null, '', '/');
       })();
     </script>
   </head>
@@ -74,7 +81,8 @@ const jsonLdItems = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
     <a class="skip-link" href="#main-content">跳到正文</a>
     <div class="page-frame">
       <SiteHeader />
-      <main id="main-content">
+      <!-- The masthead and footer keep the reading measure even on gallery and detail routes. -->
+      <main id="main-content" class:list={[wide && 'main-wide']} tabindex="-1">
         <slot />
       </main>
       <SiteFooter />

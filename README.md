@@ -4,11 +4,12 @@ Bing 的个人品牌、项目档案与技术写作网站。内容围绕 AI Agent
 
 ## 页面
 
-- `/`：个人品牌、核心能力、项目列表前 3 条与文章列表前 3 条
-- `/works/`：25 个项目的完整档案与分类筛选
+- `/` 展示最新 4 篇文章和精选作品
+- `/works/` 可切换精选作品的大幅预览，并按类别浏览全部 26 个项目
 - `/works/{id}/`：项目详情、架构判断、工程实现与相关写作
-- `/blog/`：60 篇文章的专题、搜索与列表
+- `/blog/` 按年份归档 60 篇文章，支持搜索和专题筛选
 - `/blog/{slug}/`：静态文章正文、目录、相关文章和 Giscus 评论
+- `/ai-news/` 嵌入 AI-News 的完整页面，可切换 GitHub 热榜周期、浏览日报归档
 - `/about/`：专业方向与工作方式
 - `/sitemap.xml`、`/rss.xml`、`/robots.txt`：搜索与订阅入口
 
@@ -43,7 +44,7 @@ npm run preview
 
 `npm run build` 会先执行内容校验，再生成 `dist/`：
 
-- 项目数量必须为 25，文章数量必须为 60
+- 项目数量必须为 26，文章数量必须为 60
 - Work ID 和文章 slug 不可重复
 - Markdown、缩略图和文章图片必须存在
 - 项目关联文章必须有效
@@ -79,7 +80,9 @@ SITE_URL=https://your-domain.example
 data/profile.json
 ```
 
-首页“我的项目”和“我的文章”在构建时自动读取完整列表的前 3 条，不再维护固定精选名单。项目沿用全部项目的排序（Bing 优先，同作者按 `sort` 升序），文章按发布日期倒序；内容更新后需重新构建部署。
+首页最近文章按发布日期倒序。首页与作品页共用 `data/works.json` 中的 `featured` 顺序。项目预览文案和图片在 `data/work-previews.json` 与 `public/assets/work-previews/` 维护。
+
+「AI 动向」直接嵌入 AI-News 发布的页面，默认地址为 `https://news.bbing.xyz/`。日报及榜单由 [AI-News](https://github.com/wanxb/ai-news) 生成并发布，数据更新随上游页面生效。联调时把 `AI_NEWS_URL` 设为 AI-News 的本地预览地址，再构建本站。
 
 ### Works
 

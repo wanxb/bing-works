@@ -1,30 +1,92 @@
 ---
-import WorkList from '../../components/WorkList.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { getAllWorks, getWorkFilters } from '../../lib/content';
+import WorkExhibit from '../../components/WorkExhibit.astro';
+import WorkTile from '../../components/WorkTile.astro';
+import { getAllWorks, getFeaturedWorks, getWorkFilters } from '../../lib/content';
 import { collectionSchema } from '../../lib/schema';
+import { workPreview } from '../../lib/work-previews';
 
 const works = getAllWorks();
+const featured = getFeaturedWorks(works);
+const featuredIds = new Set(featured.map((work) => work.id));
+const index = [...featured, ...works.filter((work) => !featuredIds.has(work.id))];
 const filters = getWorkFilters();
 ---
 
-<BaseLayout
-  title="Work - Bing 的项目与 AI 系统实践"
-  description="Bing 的项目档案，包含 AI Agent、开发工具、知识产品与数字实验，以及背后的架构判断与工程实践。"
-  jsonLd={collectionSchema(
-    'Bing 的项目与实践',
-    'AI Agent、开发工具、知识产品与数字实验。',
-    '/works/',
-    works.map((work) => `/works/${work.id}/`),
-  )}
->
-  <header class="page-heading">
-    <p class="eyebrow">Work · {works.length} Projects</p>
-    <h1>项目与实践</h1>
-    <p class="lead">每个项目都是一次对问题边界、技术方案与交付方式的具体判断。</p>
-  </header>
+<BaseLayout wide title="作品 · Bing" description="Bing 做过的产品、工具和数字实验。" jsonLd={collectionSchema(
+  'Bing 的作品', 'Bing 做过的产品、工具和数字实验。', '/works/', works.map((work) => '/works/' + work.id + '/'),
+)}>
+  <h1 class="sr-only">作品</h1>
+  {featured.length > 0 && <section class="work-gallery" aria-labelledby="gallery-heading">
+    <div class="section-head"><h2 id="gallery-heading">精选作品</h2></div>
+    <div aria-live="polite" aria-atomic="false">
+      {featured.map((work, position) => <WorkExhibit work={work} active={position === 0} />)}
+    </div>
+    {featured.length > 1 && <div class="gallery-rail" role="group" aria-label="选择精选作品" data-gallery-controls hidden>
+      {featured.map((work, position) => (
+        <button type="button" data-select-work={work.id} aria-controls={'exhibit-' + work.id} aria-pressed={position === 0}>
+          {workPreview(work).title}
+        </button>
+      ))}
+    </div>}
+  </section>}
 
-  <section class="page-section archive-section" aria-label="全部项目">
-    <WorkList works={works} filters={filters} />
+  <section class="work-index" aria-labelledby="work-index-heading">
+    <div class="section-head"><h2 id="work-index-heading">全部作品</h2><span class="index-label" data-work-count role="status">{works.length} 项</span></div>
+    <div class="choice-buttons" role="group" aria-label="作品类别" data-work-filters hidden>
+      {filters.map((filter) => <button type="button" data-filter-work={filter.id} aria-pressed={filter.id === 'all'}>{filter.label}</button>)}
+    </div>
+    <ul class="work-index-list">{index.map((work) => <WorkTile work={work} />)}</ul>
+    <p class="empty-result" data-work-empty hidden>这个类别暂无作品。</p>
   </section>
 </BaseLayout>
+
+<script>
+  const exhibits = [...document.querySelectorAll<HTMLElement>('[data-exhibit]')];
+  const selections = [...document.querySelectorAll<HTMLButtonElement>('[data-select-work]')];
+  const filters = [...document.querySelectorAll<HTMLButtonElement>('[data-filter-work]')];
+  const items = [...document.querySelectorAll<HTMLElement>('[data-work-item]')];
+  const count = document.querySelector('[data-work-count]');
+  const empty = document.querySelector<HTMLElement>('[data-work-empty]');
+
+  // URL state makes a gallery selection or filter recoverable after following a case-study link.
+  function restore() {
+    const params = new URLSearchParams(location.search);
+    const selected = selections.find((button) => button.dataset.selectWork === params.get('project')) ?? selections[0];
+    for (const exhibit of exhibits) {
+      exhibit.hidden = selected ? exhibit.dataset.exhibit !== selected.dataset.selectWork : false;
+    }
+    for (const button of selections) button.setAttribute('aria-pressed', String(button === selected));
+
+    const category = filters.find((button) => button.dataset.filterWork === params.get('category'))?.dataset.filterWork ?? 'all';
+    let visible = 0;
+    for (const item of items) {
+      item.hidden = category !== 'all' && !item.dataset.workTags?.split(' ').includes(category);
+      if (!item.hidden) visible++;
+    }
+    if (count) count.textContent = visible + ' 项';
+    if (empty) empty.hidden = visible !== 0;
+    for (const button of filters) button.setAttribute('aria-pressed', String(button.dataset.filterWork === category));
+  }
+
+  function bindControls(buttons: HTMLButtonElement[], key: string, read: (button: HTMLButtonElement) => string | undefined, defaultValue?: string) {
+    for (const button of buttons) {
+      button.addEventListener('click', () => {
+        if (button.getAttribute('aria-pressed') === 'true') return;
+        const value = read(button);
+        if (!value) return;
+        const url = new URL(location.href);
+        if (value === defaultValue) url.searchParams.delete(key);
+        else url.searchParams.set(key, value);
+        history.pushState(null, '', url);
+        restore();
+      });
+    }
+  }
+  bindControls(selections, 'project', (button) => button.dataset.selectWork, selections[0]?.dataset.selectWork);
+  bindControls(filters, 'category', (button) => button.dataset.filterWork, 'all');
+  window.addEventListener('popstate', restore);
+  restore();
+  document.querySelector<HTMLElement>('[data-gallery-controls]')?.removeAttribute('hidden');
+  document.querySelector<HTMLElement>('[data-work-filters]')?.removeAttribute('hidden');
+</script>

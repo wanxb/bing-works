@@ -1,0 +1,13 @@
+---
+import AiNewsPage from '../../../components/AiNewsPage.astro';
+
+export function getStaticPaths() {
+  // Map each previously published path to the matching upstream view and time window.
+  return [
+    { params: { period: undefined }, props: { period: 'week' as const } },
+    { params: { period: 'yesterday' }, props: { period: 'day' as const } },
+    { params: { period: '30-days' }, props: { period: 'month' as const } },
+  ];
+}
+---
+<AiNewsPage view="rank" period={Astro.props.period} />

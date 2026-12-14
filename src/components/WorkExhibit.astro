@@ -1,0 +1,32 @@
+---
+import WorkArtwork from './WorkArtwork.astro';
+import type { Work } from '../lib/content';
+import { workDestination, workPreview } from '../lib/work-previews';
+
+interface Props {
+  work: Work;
+  detail?: boolean;
+  active?: boolean;
+}
+
+const { work, detail = false, active = false } = Astro.props;
+const preview = workPreview(work);
+const destination = workDestination(work);
+const Heading = detail ? 'h1' : 'h3';
+---
+
+<!-- Every exhibit uses the same structure so gallery selections and detail URLs show the same work. -->
+<div class="exhibit" id={detail ? undefined : 'exhibit-' + work.id} data-exhibit={detail ? undefined : work.id} hidden={!detail && !active}>
+  <div class="exhibit-art"><WorkArtwork work={work} eager={detail || active} /></div>
+  <div class="exhibit-copy">
+    <p class="index-label">{work.category}{detail && work.author !== 'Bing' && ' · ' + work.author}{detail && work.year && ' · ' + work.year}</p>
+    <Heading>{preview.title}</Heading>
+    <p>{preview.description}</p>
+    <nav aria-label="项目链接">
+      {destination && <a href={destination.url}>{destination.label} <span aria-hidden="true">{destination.external ? '↗' : '→'}</span></a>}
+      {work.links.source && <a href={work.links.source}>源码 <span aria-hidden="true">↗</span></a>}
+      {!detail && <a href={'/works/' + work.id + '/'}>项目详情 <span aria-hidden="true">→</span></a>}
+      {detail && work.id === 'ai-news' && work.links.demo && <a href={work.links.demo}>原项目 <span aria-hidden="true">↗</span></a>}
+    </nav>
+  </div>
+</div>

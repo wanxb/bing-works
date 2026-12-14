@@ -1,0 +1,86 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+interface Props {
+  view?: 'archive' | 'rank';
+  date?: string;
+  period?: 'day' | 'week' | 'month';
+}
+const { view, date, period } = Astro.props;
+const title = view === 'rank' ? 'GitHub 热榜' : view === 'archive' ? '资讯归档' : 'AI 动向';
+
+// The deployment and local preview load the same upstream document at different origins.
+const configured = new URL(import.meta.env.AI_NEWS_URL || process.env.AI_NEWS_URL || 'https://news.bbing.xyz/');
+const local = ['localhost', '127.0.0.1', '[::1]'].includes(configured.hostname);
+if (configured.protocol !== 'https:' && !(local && configured.protocol === 'http:')) {
+  throw new Error('AI_NEWS_URL must use HTTPS or a local HTTP preview');
+}
+const standalone = new URL(configured);
+for (const [key, value] of Object.entries({ view, date, period })) {
+  if (value) standalone.searchParams.set(key, value);
+}
+const embed = new URL(standalone);
+embed.searchParams.set('embed', '1');
+---
+
+<BaseLayout wide title={title + ' · Bing'} description="按日浏览 AI 资讯，查看 GitHub 上近期受关注的 AI 项目。">
+  <h1 class="sr-only">{title}</h1>
+  <div class="news-embed">
+    <p class="embed-status" data-embed-status hidden role="status">
+      AI 动向暂时无法嵌入。<a href={standalone.href}>打开独立站 <span aria-hidden="true">↗</span></a>
+    </p>
+    <iframe
+      data-news-frame
+      src={embed.href}
+      title={title}
+      referrerpolicy="strict-origin"
+      sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"
+    ></iframe>
+    <noscript><a href={standalone.href}>打开 AI 动向独立站 <span aria-hidden="true">↗</span></a></noscript>
+  </div>
+</BaseLayout>
+
+<style>
+  .news-embed iframe {
+    display: block;
+    width: 100%;
+    height: 780px;
+    border: 0;
+    background: var(--bg);
+  }
+  .embed-status { margin: 0 0 14px; color: var(--muted); font-size: 14px; }
+  .embed-status a, noscript a { color: var(--accent); }
+</style>
+
+<script>
+  const frame = document.querySelector<HTMLIFrameElement>('[data-news-frame]');
+  const status = document.querySelector<HTMLElement>('[data-embed-status]');
+  if (frame) {
+    const origin = new URL(frame.src).origin;
+    const sendTheme = () => frame.contentWindow?.postMessage({
+      type: 'ai-news:theme',
+      theme: document.documentElement.dataset.theme,
+    }, origin);
+    let ready = false;
+
+    // Only the configured upstream frame may resize this page or request a scroll to its beginning.
+    window.addEventListener('message', (event) => {
+      if (event.source !== frame.contentWindow || event.origin !== origin) return;
+      const message = event.data;
+      if (message?.type === 'ai-news:size' && Number.isInteger(message.height) && message.height > 0 && message.height < 100000) {
+        frame.style.height = message.height + 'px';
+        if (status) status.hidden = true;
+        if (!ready) {
+          ready = true;
+          sendTheme();
+        }
+      }
+      if (message?.type === 'ai-news:navigate' && ready && frame.getBoundingClientRect().top < 0) {
+        frame.scrollIntoView({ block: 'start' });
+      }
+    });
+    frame.addEventListener('load', sendTheme);
+    document.addEventListener('themeChanged', sendTheme);
+    window.setTimeout(() => { if (status && !ready) status.hidden = false; }, 8000);
+  }
+</script>

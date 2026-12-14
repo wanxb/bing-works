@@ -3,6 +3,7 @@ import BaseLayout from './BaseLayout.astro';
 import type { Post } from '../lib/content';
 import { getAdjacentPosts, getRelatedPosts } from '../lib/content';
 import { articleSchema, breadcrumbSchema } from '../lib/schema';
+import '../styles/article.css';
 
 interface Props {
   post: Post;
@@ -21,6 +22,7 @@ const publishedDate = new Intl.DateTimeFormat('zh-CN', {
 ---
 
 <BaseLayout
+  wide
   title={`${post.title} | Bing`}
   description={post.excerpt}
   type="article"
@@ -28,30 +30,32 @@ const publishedDate = new Intl.DateTimeFormat('zh-CN', {
     articleSchema(post),
     breadcrumbSchema([
       { name: '首页', path: '/' },
-      { name: 'Writing', path: '/blog/' },
+      { name: '文章', path: '/blog/' },
       { name: post.title, path: `/blog/${post.slug}/` },
     ]),
   ]}
 >
+  <div class="reader">
   <header class="article-heading">
-    <p class="eyebrow">{post.topic} · {publishedDate} · {post.readingMinutes} 分钟</p>
+    <a class="back-link" href="/blog/">← 全部文章</a>
+    <p class="index-label"><time datetime={post.date}>{publishedDate}</time> · {post.author} · {post.readingMinutes} 分钟</p>
     <h1>{post.title}</h1>
     <p class="lead">{post.excerpt}</p>
   </header>
 
   <div class="article-grid">
-    <aside class="article-sidebar">
-      {post.headings.length > 0 && (
-        <details class="article-toc" open>
-          <summary>目录</summary>
+    {post.headings.length > 0 && (
+      <aside class="article-sidebar">
+        <details class="article-toc">
+          <summary>文章目录</summary>
           <nav aria-label="文章目录">
             {post.headings.map((heading) => (
               <a class:list={{ 'toc-h3': heading.level === 3 }} href={`#${heading.id}`}>{heading.text}</a>
             ))}
           </nav>
         </details>
-      )}
-    </aside>
+      </aside>
+    )}
 
     <article class="article-content" set:html={post.html} />
   </div>
@@ -97,8 +101,12 @@ const publishedDate = new Intl.DateTimeFormat('zh-CN', {
     <h2 id="comments-heading">评论</h2>
     <div class="giscus-container" data-giscus-term={post.slug}></div>
   </section>
+  </div>
 
   <script>
+    // The mobile reader starts with prose in view. The desktop has room for an open outline.
+    const outline = document.querySelector<HTMLDetailsElement>('.article-toc');
+    if (outline) outline.open = matchMedia('(min-width: 741px)').matches;
     const container = document.querySelector<HTMLElement>('[data-giscus-term]');
     let loaded = false;
 

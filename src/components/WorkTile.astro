@@ -1,0 +1,18 @@
+---
+import WorkArtwork from './WorkArtwork.astro';
+import type { Work } from '../lib/content';
+import { workPreview } from '../lib/work-previews';
+
+interface Props { work: Work }
+const { work } = Astro.props;
+const preview = workPreview(work);
+---
+
+<li data-work-item={work.id} data-work-tags={work.tags.join(' ')}>
+  <!-- These are real case-study links, including when JavaScript is disabled or a link is opened in a new tab. -->
+  <a href={'/works/' + work.id + '/'}>
+    <WorkArtwork work={work} />
+    <span class="work-index-copy"><strong>{preview.title}</strong><small>{preview.description}</small></span>
+    <span class="link-arrow" aria-hidden="true">→</span>
+  </a>
+</li>

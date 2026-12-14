@@ -27,9 +27,10 @@
     "架构的价值，是帮助团队持续作出更好的技术决策。"
   ],
   "navigation": [
-    { "label": "Work", "href": "/works/" },
-    { "label": "Writing", "href": "/blog/" },
-    { "label": "About", "href": "/about/" }
+    { "label": "文章", "href": "/blog/" },
+    { "label": "作品", "href": "/works/" },
+    { "label": "AI 动向", "href": "/ai-news/" },
+    { "label": "关于", "href": "/about/" }
   ],
   "links": {
     "github": "https://github.com/wanxb",

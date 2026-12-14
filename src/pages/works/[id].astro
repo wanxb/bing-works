@@ -1,7 +1,9 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import WorkExhibit from '../../components/WorkExhibit.astro';
 import { getAllPosts, getAllWorks, type Work } from '../../lib/content';
 import { breadcrumbSchema, workSchema } from '../../lib/schema';
+import { workPreview } from '../../lib/work-previews';
 
 export function getStaticPaths() {
   return getAllWorks().map((work) => ({
@@ -17,36 +19,28 @@ interface Props {
 const { work } = Astro.props;
 const relatedPosts = getAllPosts().filter((post) => work.relatedPosts?.includes(post.slug));
 const caseStudy = work.caseStudy;
+const preview = workPreview(work);
 ---
 
 <BaseLayout
-  title={`${work.title} - ${work.subtitle} | Bing`}
+  wide
+  title={`${preview.title} · Bing`}
   description={work.description}
   image={work.thumb}
   jsonLd={[
     workSchema(work),
     breadcrumbSchema([
       { name: '首页', path: '/' },
-      { name: 'Work', path: '/works/' },
-      { name: work.title, path: `/works/${work.id}/` },
+      { name: '作品', path: '/works/' },
+      { name: preview.title, path: `/works/${work.id}/` },
     ]),
   ]}
 >
-  <header class="project-heading">
-    <p class="eyebrow">{work.category} · {work.author}{work.year ? ` · ${work.year}` : ''}</p>
-    <h1>{work.title}</h1>
-    <p class="project-subtitle">{work.subtitle}</p>
-    <p class="lead">{work.description}</p>
-    <div class="project-actions">
-      {work.links.demo && <a class="text-link" href={work.links.demo} target="_blank" rel="noopener noreferrer">访问项目</a>}
-      {work.links.source && <a class="text-link" href={work.links.source} target="_blank" rel="noopener noreferrer">查看源码</a>}
-    </div>
-  </header>
-
-  <figure class="project-visual">
-    <img src={work.thumb} alt={`${work.title} 项目视觉`} width="1280" height="720" />
-  </figure>
-
+  <a class="back-link project-back" href="/works/">← 全部作品</a>
+  <WorkExhibit work={work} detail />
+  <!-- The short exhibit introduces the project. Longer case-study content uses a reading column. -->
+  <div class="project-notes">
+  {preview.description !== work.description && <p class="project-description">{work.description}</p>}
   {work.focus && (
     <section class="project-section" aria-labelledby="focus-heading">
       <h2 id="focus-heading">关注点</h2>
@@ -56,7 +50,7 @@ const caseStudy = work.caseStudy;
     </section>
   )}
 
-  {caseStudy ? (
+  {caseStudy && (
     <>
       {caseStudy.background && (
         <section class="project-section prose-section">
@@ -106,12 +100,6 @@ const caseStudy = work.caseStudy;
         </section>
       )}
     </>
-  ) : (
-    <section class="project-section prose-section">
-      <h2>项目概述</h2>
-      <p>{work.description}</p>
-      <p>这个页面记录项目定位与公开入口。更完整的架构判断和实现复盘会随着项目演进持续补充。</p>
-    </section>
   )}
 
   {relatedPosts.length > 0 && (
@@ -127,4 +115,5 @@ const caseStudy = work.caseStudy;
       </ol>
     </section>
   )}
+  </div>
 </BaseLayout>

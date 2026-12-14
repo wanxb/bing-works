@@ -1,0 +1,48 @@
+---
+import type { Work } from '../lib/content';
+import { workPreview } from '../lib/work-previews';
+import '../styles/work-wall.css';
+
+interface Props {
+  work: Work;
+  eager?: boolean;
+}
+
+const { work, eager = false } = Astro.props;
+const preview = workPreview(work);
+const hasImage = ['shot', 'phone', 'photo'].includes(preview.kind);
+const clockFormat = new Intl.DateTimeFormat('en-GB', {
+  hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: 'Asia/Shanghai',
+});
+---
+
+<!-- Nearby text gives every preview its accessible name. The artwork can stay out of the tab order. -->
+<span class:list={['art-frame', 'art-' + preview.kind, 'tone-' + preview.tone]} aria-hidden="true">
+  {hasImage && (
+    <span class="art-image">
+      <img src={preview.image} alt="" loading={eager ? 'eager' : 'lazy'} decoding="async" />
+    </span>
+  )}
+  {preview.kind === 'clock' && <time data-preview-clock>{clockFormat.format(new Date())}</time>}
+  {preview.kind === 'news' && <span class="art-news-copy"><strong>{preview.title}</strong><span>资讯归档 · GitHub 热榜</span></span>}
+  {preview.kind === 'steps' && Array.isArray(preview.graphic) && (
+    <span class="art-flow">{preview.graphic.map((step, index) => <span>{index > 0 && <i>→</i>}{step}</span>)}</span>
+  )}
+  {preview.kind === 'text' && <span class="art-type">{preview.graphic ?? preview.title}</span>}
+  {preview.kind === 'bars' && <span class="art-bars"><i></i><i></i><i></i><i></i><i></i></span>}
+  {preview.kind === 'radar' && <span class="art-radar"><i></i></span>}
+</span>
+
+<script>
+  // Find clocks on each update so a gallery panel can be revealed after the page loads.
+  const clocks = document.querySelectorAll('[data-preview-clock]');
+  if (clocks.length) {
+    const format = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+    const refresh = () => {
+      const value = format.format(new Date());
+      for (const clock of clocks) if (clock.textContent !== value) clock.textContent = value;
+    };
+    refresh();
+    window.setInterval(refresh, 1000);
+  }
+</script>

@@ -11,6 +11,8 @@ export async function GET() {
     { path: '/about/', lastmod: undefined },
     { path: '/works/', lastmod: undefined },
     { path: '/blog/', lastmod: undefined },
+    // The dynamic archive belongs to AI-News. List only the main site's entry point.
+    { path: '/ai-news/', lastmod: undefined },
     ...getAllWorks().map((work) => ({ path: `/works/${work.id}/`, lastmod: undefined })),
     ...getAllPosts().map((post) => ({ path: `/blog/${post.slug}/`, lastmod: post.updated || post.date })),
   ];

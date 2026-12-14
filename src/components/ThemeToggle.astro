@@ -11,14 +11,20 @@
 <script>
   const toggle = document.querySelector<HTMLButtonElement>('.theme-toggle');
 
-  function applyTheme(theme: 'light' | 'dark') {
-    document.documentElement.dataset.theme = theme;
-    localStorage.setItem('bing-theme', theme);
-    document.dispatchEvent(new CustomEvent('themeChanged', { detail: { theme } }));
+  function updateLabel() {
+    const label = document.documentElement.dataset.theme === 'dark' ? '切换浅色主题' : '切换深色主题';
+    toggle?.setAttribute('aria-label', label);
+    toggle?.setAttribute('title', label);
   }
 
   toggle?.addEventListener('click', () => {
-    applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+    const theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = theme;
+    // Persist on a best-effort basis so the control still works with storage blocked.
+    try { localStorage.setItem('bing-theme', theme); } catch {}
+    updateLabel();
+    document.dispatchEvent(new CustomEvent('themeChanged', { detail: { theme } }));
   });
+  updateLabel();
 </script>
 

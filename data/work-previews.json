@@ -1,0 +1,177 @@
+{
+  "daka": {
+    "title": "北极星打卡",
+    "description": "用时间和数量记录每一次投入。",
+    "kind": "phone",
+    "file": "daka-home.png",
+    "tone": "blue"
+  },
+  "china-map-puzzle": {
+    "title": "地图拼块",
+    "description": "把散开的省份拖回地图。",
+    "kind": "shot",
+    "file": "china-map.jpg",
+    "tone": "sand"
+  },
+  "luminote": {
+    "title": "Luminote",
+    "description": "为摄影师凤炎做的作品集。",
+    "kind": "photo",
+    "file": "wall-luminote.jpg",
+    "tone": "sand"
+  },
+  "time-clock": {
+    "title": "极简时钟",
+    "description": "在浏览器里看时间。",
+    "kind": "clock",
+    "tone": "green"
+  },
+  "ai-news": {
+    "title": "AI 动向",
+    "description": "资讯归档与 GitHub 热门项目。",
+    "kind": "news",
+    "tone": "green"
+  },
+  "moto-agent": {
+    "title": "弼马温",
+    "description": "用一句话记下加油和里程。",
+    "kind": "shot",
+    "file": "moto.jpg",
+    "tone": "sand"
+  },
+  "issuepilot": {
+    "title": "IssuePilot",
+    "description": "从 GitHub Issue 开始的多 Agent 协作。",
+    "kind": "steps",
+    "graphic": [
+      "Issue",
+      "Agent",
+      "PR"
+    ],
+    "tone": "sand"
+  },
+  "cyber-ocean": {
+    "description": "在浏览器里看鱼群游动。",
+    "kind": "shot",
+    "file": "cyber-ocean.jpg",
+    "tone": "blue"
+  },
+  "token-usage-dashboard": {
+    "description": "按项目查看 Codex 和 Claude Code 用量。",
+    "kind": "bars",
+    "tone": "green"
+  },
+  "screen-time": {
+    "description": "在本机记录屏幕使用时长。",
+    "kind": "shot",
+    "file": "screen-time.jpg",
+    "tone": "green"
+  },
+  "mortgage-advisor": {
+    "description": "比较月供和提前还款方案。",
+    "kind": "shot",
+    "file": "mortgage-advisor.jpg",
+    "tone": "blue"
+  },
+  "c-drive-cleaner": {
+    "description": "扫描 C 盘，按风险确认清理项。",
+    "kind": "steps",
+    "graphic": [
+      "扫描",
+      "确认",
+      "清理"
+    ],
+    "tone": "blue"
+  },
+  "alpha-radar": {
+    "description": "从多种来源跟踪事件与信号。",
+    "kind": "radar",
+    "tone": "green"
+  },
+  "ai-chat-slice": {
+    "description": "选中对话片段，导出为 Markdown。",
+    "kind": "steps",
+    "graphic": [
+      "选择",
+      "整理",
+      "导出"
+    ],
+    "tone": "sand"
+  },
+  "chinese-emperors-timeline": {
+    "description": "按时间查朝代和君主在位年份。",
+    "kind": "shot",
+    "file": "chinese-emperors-timeline.jpg",
+    "tone": "sand"
+  },
+  "eye-spa-pro": {
+    "description": "把护眼练习和休息提醒放进网页。",
+    "kind": "shot",
+    "file": "eye-spa-pro.jpg",
+    "tone": "green"
+  },
+  "park-timer-bot": {
+    "description": "记录停车时间，设置到期提醒。",
+    "kind": "steps",
+    "graphic": [
+      "停车",
+      "计时",
+      "提醒"
+    ],
+    "tone": "sand"
+  },
+  "clip-box": {
+    "description": "找回复制过的内容。",
+    "kind": "text",
+    "graphic": "复制 → 历史",
+    "tone": "blue"
+  },
+  "beat-cli": {
+    "description": "在命令行查找、播放和排队。",
+    "kind": "text",
+    "graphic": "search  /  play  /  queue",
+    "tone": "green"
+  },
+  "spoon-force": {
+    "description": "用手机压力感应探索临时称重。",
+    "kind": "shot",
+    "file": "spoon-force.jpg",
+    "tone": "blue"
+  },
+  "letters-longing": {
+    "description": "按主题查书信句子和出处。",
+    "kind": "shot",
+    "file": "letters-longing.jpg",
+    "tone": "sand"
+  },
+  "tech-vocab-trainer": {
+    "description": "用词卡复习技术英语。",
+    "kind": "shot",
+    "file": "tech-vocab-trainer.jpg",
+    "tone": "sand"
+  },
+  "shuangshoujian": {
+    "description": "整理双手剑的历史资料与人物。",
+    "kind": "text",
+    "graphic": "古谱 · 人物 · 资料",
+    "tone": "sand"
+  },
+  "memory-garden": {
+    "description": "在夜空里种下会发光的句子。",
+    "kind": "shot",
+    "file": "memory-garden.jpg",
+    "tone": "blue"
+  },
+  "zen-stones": {
+    "description": "在电子沙盘上摆石头、画纹路。",
+    "kind": "shot",
+    "file": "zen-stones.jpg",
+    "tone": "sand"
+  },
+  "signal-museum": {
+    "description": "用交互展品回看老媒介的声画。",
+    "kind": "shot",
+    "file": "signal-museum.jpg",
+    "tone": "sand"
+  }
+}

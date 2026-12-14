@@ -1,0 +1,43 @@
+/* Align the contents, prose and post-reading links to the same two-column grid. */
+.reader { --toc-width: clamp(135px, 17.2vw, 182px); --reader-gap: clamp(25px, 5vw, 71px); }
+.reader .article-heading { max-width: 860px; margin: 0 auto; padding: 0 0 31px; border: 0; }
+.reader .article-heading .back-link { margin: -12px 0 7px; }
+.reader .article-heading .index-label { margin: 11px 0 9px; }
+.reader .article-heading h1 { margin: 0 0 17px; font-size: clamp(28px, 5.05vw, 64px); line-height: 1.16; letter-spacing: -.035em; overflow-wrap: anywhere; }
+.reader .article-heading .lead { max-width: 650px; font-size: 16px; line-height: 1.65; }
+
+.reader .article-grid {
+  grid-template-columns: var(--toc-width) minmax(0, var(--reading-width));
+  gap: var(--reader-gap);
+  border-top: 1px solid var(--line);
+  padding: 30px 0 35px;
+}
+.reader .article-content {
+  grid-column: 2;
+  overflow-wrap: anywhere;
+}
+.reader .article-content > :first-child { margin-top: 0; }
+.reader .article-sidebar { min-width: 0; top: 22px; }
+.reader .article-toc summary { min-height: 44px; padding: 9px 0; margin: 0; font-size: 14px; }
+.reader .article-toc nav { max-height: 65dvh; overflow: auto; gap: 2px; padding: 4px; margin-inline-start: -4px; }
+.reader .article-toc a { padding: 7px 5px 7px 2px; font-size: 13px; overflow-wrap: anywhere; }
+.reader .article-toc .toc-h3 { padding-inline-start: 13px; }
+.reader .article-toc a:hover { text-decoration: underline; }
+.reader .article-content :is(h2, h3) { text-wrap: pretty; }
+.reader .article-content :is(h2, h3, h4):target { color: var(--accent); }
+.reader .article-content img { width: auto; max-width: 100%; }
+.reader .article-content :is(pre, table) { max-width: 100%; }
+.reader .article-content pre { white-space: pre; }
+.reader .article-after, .reader .comments, .reader .article-pagination { margin-left: calc(var(--toc-width) + var(--reader-gap)); }
+.reader .article-pagination { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); overflow-wrap: anywhere; }
+
+@media (max-width: 740px) {
+  .reader .article-heading { padding-bottom: 24px; }
+  .reader .article-grid { display: block; padding: 18px 0 25px; }
+  .reader .article-sidebar { position: static; margin: 0 0 18px; }
+  .reader .article-toc nav { max-height: none; }
+  .reader .article-toc a { display: grid; align-content: center; min-height: 44px; }
+  .reader .article-after, .reader .comments, .reader .article-pagination { margin-left: 0; }
+  .reader .article-pagination { gap: 12px; }
+  .reader .article-content pre { padding-inline: 12px; }
+}
