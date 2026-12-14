@@ -10,7 +10,7 @@ const works = getAllWorks();
 const featured = getFeaturedWorks(works);
 const featuredIds = new Set(featured.map((work) => work.id));
 const index = [...featured, ...works.filter((work) => !featuredIds.has(work.id))];
-const filters = getWorkFilters();
+const filters = getWorkFilters(works);
 ---
 
 <BaseLayout title="作品 · Bing" description="Bing 做过的产品、工具和数字实验。" jsonLd={collectionSchema(

@@ -32,6 +32,7 @@ const postsData = readJson('data/posts.json');
 const works = Object.values(worksData.works).flat();
 const posts = postsData.posts;
 const workIds = works.map((work) => work.id);
+const onlineWorkIds = new Set(works.filter((work) => work.links?.demo).map((work) => work.id));
 const postSlugs = posts.map((post) => post.slug);
 const knownTags = new Set(postsData.tags.map((tag) => tag.id));
 
@@ -45,7 +46,7 @@ assert(findDuplicates(postSlugs).length === 0, `存在重复文章 slug: ${findD
 assert(Array.isArray(worksData.featured), '精选作品必须是有序项目 ID 列表');
 const featuredIds = Array.isArray(worksData.featured) ? worksData.featured : [];
 assert(findDuplicates(featuredIds).length === 0, '精选作品包含重复项目');
-for (const id of featuredIds) assert(workIds.includes(id), `精选作品不存在: ${id}`);
+for (const id of featuredIds) assert(onlineWorkIds.has(id), `精选作品缺少线上产品地址: ${id}`);
 for (const [id, preview] of Object.entries(readJson('data/work-previews.json'))) {
   assert(workIds.includes(id), `预览关联了不存在的项目: ${id}`);
   if (preview.file) assert(fs.existsSync(publicPathForAsset(`/assets/work-previews/${preview.file}`)), `项目预览不存在: ${id}`);
@@ -57,6 +58,12 @@ for (const work of works) {
 
   for (const [name, url] of Object.entries(work.links || {})) {
     assert(/^https:\/\//.test(url), `项目链接必须使用 https: ${work.id}.${name}`);
+    if (name === 'demo') {
+      // Public product links use an owned origin so catalog entries can outlast hosting migrations.
+      const target = URL.canParse(url) ? new URL(url) : undefined;
+      assert(target?.hostname.endsWith('.bbing.xyz') && !target.username && !target.password && !target.port,
+        `产品地址必须使用 bbing.xyz 子域名: ${work.id}`);
+    }
   }
 
   for (const slug of work.relatedPosts || []) {

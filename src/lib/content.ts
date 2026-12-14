@@ -4,6 +4,7 @@ import { renderMarkdown, type Heading } from './markdown';
 import type { Topic } from '../config/site';
 
 export interface WorkLinkSet {
+  /** The public Cloudflare site URL. Catalog entries without a live product URL stay in the editorial data. */
   demo?: string;
   source?: string;
 }
@@ -133,8 +134,10 @@ function normalizeThumb(thumb: string) {
 }
 
 export function getAllWorks(): Work[] {
+  // The same public entries feed the homepage, gallery, project routes and sitemap.
   return Object.values(worksData.works)
     .flat()
+    .filter((work) => work.links.demo)
     .map((work) => ({ ...work, thumb: normalizeThumb(work.thumb) }))
     .sort((a, b) => {
       if (a.author === b.author) return a.sort - b.sort;
@@ -155,8 +158,10 @@ export function getFeaturedWorks(works = getAllWorks()): Work[] {
   });
 }
 
-export function getWorkFilters() {
-  return worksData.filters.filter((filter) => !['bing', 'arodes'].includes(filter.id));
+export function getWorkFilters(works: Work[]) {
+  // Keep only categories with a public product, alongside the unfiltered view.
+  const visibleTags = new Set(works.flatMap((work) => work.tags));
+  return worksData.filters.filter(({ id }) => id === 'all' || (visibleTags.has(id) && !['bing', 'arodes'].includes(id)));
 }
 
 function relatedWorksForPost(slug: string) {
