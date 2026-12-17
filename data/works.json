@@ -46,12 +46,12 @@
        {
         "id": "moto-agent",
         "tags": ["bing", "tool"],
-        "thumb": "./assets/thumbs/moto-agent.svg",
+        "thumb": "./assets/work-previews/moto-road.webp",
         "author": "Bing",
         "category": "工具效率",
         "title": "弼马温",
-        "subtitle": "Moto Agent",
-        "description": "以自然语言驱动车辆数据管理的 AI Agent，围绕意图理解、工具调用、模型路由与确定性规则构建可控的生产架构。",
+        "subtitle": "摩托车油耗账本",
+        "description": "用文字、语音或照片记下每次加油和表显里程，按车查看油耗、油费和保养提醒。",
         "sort": 1,
         "delay": 1,
         "links": {
@@ -59,11 +59,11 @@
           "source": "https://github.com/wanxb/moto_agent"
         },
         "year": 2026,
-        "focus": ["Agent 架构", "工具调用", "模型路由"],
+        "focus": ["对话记账", "多车管理", "保养提醒"],
         "relatedPosts": ["moto-agent-practice"],
         "schemaType": "SoftwareApplication",
         "caseStudy": {
-          "background": "摩托车油耗记录看似简单，真正使用时却涉及自然语言输入、多车辆状态、提醒、历史数据和移动场景。弼马温把这些分散操作收敛到 Telegram 对话，并提供可回看的 PWA 数据面板。",
+          "background": "在加油站，打字、说一声，或拍下小票和里程表，就能开始记账。缺了油量、金额等必要信息，弼马温会继续追问。记录存进每辆车的账本，方便回看。",
           "role": "从使用场景、Agent 架构、工具边界到部署与测试，完整设计并实现产品主流程。",
           "constraints": [
             "对话必须足够短，不能让记录一次加油变成填写表单。",
@@ -77,8 +77,8 @@
           ],
           "implementation": [
             "Cloudflare Workers + D1 承担 API、状态与历史数据。",
-            "Telegram Bot 支持自然语言和语音输入，多车数据通过领域模型保持隔离。",
-            "PWA 仪表盘用于查看油耗趋势、记录和车辆状态。"
+            "网页对话和 Telegram Bot 支持文字、语音与照片。加油时填写的表显里程会同步到里程账本。",
+            "网页仪表盘可按车查看油耗趋势、油费和加油明细，并按日期或里程设置保养提醒。"
           ],
           "delivery": "以可运行产品为目标推进，从 Agent Loop、工具测试到部署文档形成完整交付链路，而不是停留在模型调用 Demo。",
           "reflection": "Agent 的价值不是替代所有确定性逻辑，而是降低用户表达意图的成本。把模型限制在合适边界内，产品反而更稳定。"

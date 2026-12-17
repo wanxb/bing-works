@@ -10,7 +10,8 @@ interface Props {
 
 const { work, eager = false } = Astro.props;
 const preview = workPreview(work);
-const hasImage = ['shot', 'phone', 'photo'].includes(preview.kind);
+// Landing hero images use the frame's full crop, while UI screenshots get an inset in exhibits.
+const hasImage = ['shot', 'cover', 'phone', 'photo'].includes(preview.kind);
 const clockFormat = new Intl.DateTimeFormat('en-GB', {
   hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: 'Asia/Shanghai',
 });

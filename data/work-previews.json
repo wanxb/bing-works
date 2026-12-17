@@ -34,9 +34,8 @@
   },
   "moto-agent": {
     "title": "弼马温",
-    "description": "用一句话记下加油和里程。",
-    "kind": "shot",
-    "file": "moto.jpg",
+    "description": "摩托车油耗账本。打字、说一声或拍照，随手记下加油和里程。",
+    "kind": "cover",
     "tone": "sand"
   },
   "issuepilot": {

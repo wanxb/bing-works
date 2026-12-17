@@ -4,7 +4,7 @@ import type { Work } from './content';
 interface WorkPreview {
   title?: string;
   description: string;
-  kind: 'shot' | 'phone' | 'photo' | 'clock' | 'news' | 'bars' | 'radar' | 'steps' | 'text';
+  kind: 'shot' | 'cover' | 'phone' | 'photo' | 'clock' | 'news' | 'bars' | 'radar' | 'steps' | 'text';
   tone: 'blue' | 'green' | 'sand';
   file?: string;
   graphic?: string | string[];
@@ -29,5 +29,7 @@ export function workDestination(work: Work) {
   // The public name covers both parts of the project while the URL keeps old links valid.
   if (work.id === 'ai-news') return { url: '/ai-news/', label: '打开 AI 动向', external: false };
   if (!work.links.demo) return null;
-  return { url: work.links.demo, label: work.id === 'daka' ? '产品官网' : '在线体验', external: true };
+  // These destinations open public landing pages that explain the product before sign-in.
+  const isProductSite = work.id === 'daka' || work.id === 'moto-agent';
+  return { url: work.links.demo, label: isProductSite ? '产品官网' : '在线体验', external: true };
 }
